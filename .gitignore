@@ -1,0 +1,10 @@
+bin/
+obj/
+.vs/
+settings.json
+*.user
+src/CS2Chaos/sounds/*.wav
+!src/CS2Chaos/sounds/case_*.wav
+src/CS2Chaos/sounds/*.mp3
+publish/
+dist/

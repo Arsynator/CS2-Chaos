@@ -1,0 +1,482 @@
+/* CS2 Chaos overlay: a tilted "hazard ticket" read from a corner of a 1920x1080 stream.
+   Local fonts only (Bahnschrift ships with Windows 10/11; OBS uses Chromium on the same machine). */
+:root {
+  --ink: #170b2a;      /* deep violet, the ticket body */
+  --volt: #ffe600;     /* signal yellow: borders, numbers, the leader */
+  --hot: #ff3d7f;      /* vote bars and the hard shadow */
+  --ice: #5cf2ff;      /* active-effect timers */
+  --paper: #ffffff;
+  --dim: #b9a9d6;
+  --w: 520px;
+  --display: "Bahnschrift Condensed", "Bahnschrift SemiBold Condensed", "Bahnschrift", "Impact", "Arial Narrow", sans-serif;
+  --text: "Bahnschrift", "Segoe UI", "Arial", sans-serif;
+}
+
+html, body {
+  margin: 0;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: transparent;
+  font-family: var(--text);
+  color: var(--paper);
+}
+
+/* screen effects: full-frame pictures under the vote ticket, faded by overlay.js */
+.screen { position: absolute; inset: 0; pointer-events: none; }
+.screen img { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+
+/* quick-time event: the same panel the streamer sees over the game, in the middle of the frame */
+.ad { position: absolute; left: 352px; top: 198px; width: 1216px; height: 684px; pointer-events: none; }
+.qte { position: absolute; left: 580px; top: 435px; width: 760px; height: 340px; pointer-events: none; }
+
+#stage {
+  position: absolute;
+  width: var(--w);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* --scale (set from the panel's overlay size) shrinks or grows the stage toward its own corner */
+#stage { transform: scale(var(--scale, 1)); }
+.pos-tr { top: 40px; right: 40px; transform-origin: top right; }
+.pos-tl { top: 40px; left: 40px; transform-origin: top left; }
+.pos-br { bottom: 40px; right: 40px; flex-direction: column-reverse; transform-origin: bottom right; }
+.pos-bl { bottom: 40px; left: 40px; flex-direction: column-reverse; transform-origin: bottom left; }
+
+[hidden] { display: none !important; }
+
+/* ---------- vote ticket ---------- */
+.ticket {
+  background: var(--ink);
+  border: 6px solid var(--volt);
+  box-shadow: 10px 10px 0 var(--hot);
+  transform: rotate(-1.5deg);
+  padding: 14px 18px 12px;
+}
+
+.ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--display);
+  font-stretch: condensed;
+  font-weight: 700;
+  font-size: 60px;
+  line-height: 0.9;
+  letter-spacing: 0.01em;
+  color: var(--volt);
+  text-shadow: 4px 4px 0 var(--hot);
+  transform: skewX(-8deg);
+}
+
+.clock {
+  min-width: 96px;
+  padding: 2px 12px 4px;
+  background: var(--volt);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 52px;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  transform: rotate(3deg);
+}
+.clock small { font-size: 26px; margin-left: 2px; }
+.clock.urgent { background: var(--hot); color: var(--paper); animation: tick 1s steps(2) infinite; }
+@keyframes tick { 50% { transform: rotate(-3deg) scale(1.08); } }
+
+.options { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.opt {
+  position: relative;
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  align-items: center;
+  height: 52px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.opt .bar {
+  position: absolute;
+  inset: 0 auto 0 52px;
+  width: 0;
+  background: var(--hot);
+  opacity: 0.85;
+  transition: width 0.25s ease-out;
+}
+.opt .num {
+  position: relative;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  background: var(--volt);
+  color: var(--ink);
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 40px;
+}
+.opt .name {
+  position: relative;
+  padding: 0 12px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+}
+.opt .pct {
+  position: relative;
+  padding-right: 12px;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 32px;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-stroke: 6px var(--ink);
+  paint-order: stroke fill;
+}
+.opt.lead { outline: 3px solid var(--volt); outline-offset: -3px; }
+.opt.lead .bar { background: var(--volt); opacity: 1; }
+.opt.lead .pct { color: var(--volt); }
+
+.between {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--paper);
+}
+.between b { color: var(--volt); }
+
+.ticket-foot {
+  margin-top: 10px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--dim);
+}
+.ticket-foot b { color: var(--volt); }
+
+/* ---------- winner flash ---------- */
+.winner {
+  align-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 26px 14px;
+  background: var(--volt);
+  color: var(--ink);
+  border: 6px solid var(--ink);
+  box-shadow: 10px 10px 0 var(--hot);
+  transform: rotate(2deg);
+  animation: slam 0.45s cubic-bezier(.2, 1.6, .4, 1) both, jitter 0.12s linear 0.45s 8;
+}
+.winner-kicker { font-size: 22px; font-weight: 700; }
+.winner-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 64px;
+  line-height: 1;
+  text-align: center;
+}
+@keyframes slam { from { transform: rotate(-12deg) scale(2.2); opacity: 0; } to { transform: rotate(2deg) scale(1); opacity: 1; } }
+@keyframes jitter { 50% { transform: rotate(-1deg) translate(3px, -2px); } }
+
+/* ---------- case opening (Sens Roulette, Mystery Buy) ---------- */
+:root { --r-blue: #4b69ff; --r-purple: #8847ff; --r-pink: #d32ce6; --r-red: #eb4b4b; --r-gold: #e4ae39; }
+.case {
+  --rarity: var(--r-blue);
+  background: var(--ink);
+  border: 6px solid var(--volt);
+  box-shadow: 10px 10px 0 var(--hot);
+  transform: rotate(1deg);
+  padding: 10px 0 12px;
+  text-align: center;
+}
+.case-title {
+  margin: 0 0 8px;
+  font: 700 34px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--volt);
+}
+.case-window {
+  position: relative;
+  height: 96px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.35);
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+          mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+.case-strip { position: absolute; top: 6px; left: 0; display: flex; gap: 8px; will-change: transform; }
+.case-item {
+  flex: 0 0 104px;
+  height: 84px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 0 6px 6px;
+  background: linear-gradient(180deg, #4a4c50 0%, #2a2c2f 100%);
+  box-shadow: inset 0 -6px 0 var(--c), inset 0 -50px 40px -40px var(--c);
+  font: 700 28px/1.05 var(--display);
+  text-transform: uppercase;
+  color: var(--paper);
+  overflow-wrap: anywhere;
+}
+.case-item { text-align: center; }
+.case-item.sm { font-size: 21px; }
+.case-item.xs { font-size: 17px; line-height: 1.1; overflow-wrap: normal; }
+.case-item.r-blue { --c: var(--r-blue); }
+.case-item.r-purple { --c: var(--r-purple); }
+.case-item.r-pink { --c: var(--r-pink); }
+.case-item.r-red { --c: var(--r-red); }
+.case-item.r-gold { --c: var(--r-gold); }
+.case-marker {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--volt);
+  box-shadow: 0 0 10px var(--volt);
+}
+.case-result {
+  margin: 10px 0 0;
+  font: 700 30px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--dim);
+  visibility: hidden;
+}
+.case.landed .case-result { visibility: visible; color: var(--paper); animation: slam 0.45s cubic-bezier(.2, 1.6, .4, 1) both; }
+.case-note {
+  margin: 6px 0 0;
+  font: 700 20px/1 var(--display);
+  text-transform: uppercase;
+  color: var(--volt);
+  visibility: hidden;
+}
+.case.landed .case-note { visibility: visible; }
+.case.landed .case-item.win { outline: 3px solid var(--rarity); outline-offset: -3px; filter: brightness(1.35); }
+.case.landed .case-marker { opacity: 0; }
+
+/* ---------- active effects ---------- */
+.active { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+
+.fx {
+  position: relative;
+  background: var(--ink);
+  border-left: 10px solid var(--ice);
+  padding: 8px 14px 14px;
+  box-shadow: 6px 6px 0 rgba(23, 11, 42, 0.6);
+}
+.fx-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fx-name {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 32px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.fx-secs {
+  font-family: var(--display);
+  font-weight: 700;
+  font-size: 32px;
+  color: var(--ice);
+  font-variant-numeric: tabular-nums;
+}
+.fx-note { font-size: 20px; font-weight: 600; color: var(--dim); }
+.fx-track { position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: rgba(92, 242, 255, 0.2); }
+.fx-fill { height: 100%; background: var(--ice); transition: width 0.2s linear; }
+
+.fx.paused { border-left-color: var(--dim); }
+.fx.paused .fx-secs { color: var(--dim); }
+.fx.paused .fx-fill { background: var(--dim); }
+.fx.queued { border-left-color: var(--volt); }
+.fx.queued .fx-note, .fx.queued .fx-secs { color: var(--volt); }
+.fx.queued .fx-fill { background: var(--volt); }
+.fx.shield { border-left-color: var(--volt); }
+.fx.shield .fx-name { color: var(--volt); }
+
+@media (prefers-reduced-motion: reduce) {
+  .clock.urgent, .winner { animation: none; }
+  .case.landed .case-result { animation: none; }
+  .opt .bar, .fx-fill { transition: none; }
+}
+
+/* ======================================================================
+   CS2 menu theme (Settings > OBS overlay look). Flat slate panels, thin caps
+   and the menu's amber accent; vote options are inventory tiles with rarity
+   bars and the winner is revealed like a case drop. No backdrop blur: OBS
+   composites the overlay on its own, so there is nothing behind it to blur.
+   ====================================================================== */
+html[data-theme="cs2"] {
+  --ink: rgba(20, 22, 25, 0.88);
+  --volt: #e9b64c;
+  --hot: #c8423b;
+  --ice: #9cc3ef;
+  --paper: #ecebe7;
+  --dim: #a8a59e;
+  --display: "Bahnschrift SemiLight SemiConde", "Bahnschrift Light SemiCondensed", "Bahnschrift SemiCondensed", "Bahnschrift", "Arial Narrow", sans-serif;
+}
+
+html[data-theme="cs2"] .ticket {
+  transform: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 3px solid var(--volt);
+  border-radius: 2px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+  padding: 14px 16px 12px;
+}
+html[data-theme="cs2"] .title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font: 300 46px/1 var(--display);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--paper);
+  text-shadow: none;
+  transform: none;
+}
+html[data-theme="cs2"] .title::before {
+  content: "";
+  border: 9px solid transparent;
+  border-top: 11px solid var(--volt);
+  margin-top: 10px;
+}
+html[data-theme="cs2"] .clock {
+  min-width: 84px;
+  padding: 6px 10px;
+  transform: none;
+  background: rgba(0, 0, 0, 0.5);
+  color: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  font: 300 42px/1 var(--display);
+}
+html[data-theme="cs2"] .clock small { font-size: 22px; color: var(--dim); }
+html[data-theme="cs2"] .clock.urgent { background: var(--hot); border-color: #e0584f; color: #fff; animation: none; }
+html[data-theme="cs2"] .clock.urgent small { color: #ffd6d2; }
+
+html[data-theme="cs2"] .options { gap: 6px; }
+html[data-theme="cs2"] .opt {
+  height: 54px;
+  grid-template-columns: 46px 1fr auto;
+  background: linear-gradient(180deg, #5a5c60 0%, #3b3d41 100%);
+  border-radius: 2px;
+  box-shadow: inset 0 -4px 0 var(--rarity);
+}
+html[data-theme="cs2"] .opt:nth-child(1) { --rarity: #4b69ff; }
+html[data-theme="cs2"] .opt:nth-child(2) { --rarity: #8847ff; }
+html[data-theme="cs2"] .opt:nth-child(3) { --rarity: #d32ce6; }
+html[data-theme="cs2"] .opt:nth-child(4) { --rarity: #eb4b4b; }
+html[data-theme="cs2"] .opt .bar { inset: 0 auto 0 46px; background: var(--rarity); opacity: 0.32; }
+html[data-theme="cs2"] .opt .num {
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--paper);
+  font: 400 30px/1 var(--display);
+}
+html[data-theme="cs2"] .opt .name,
+html[data-theme="cs2"] .opt .pct {
+  font: 400 27px/1 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+html[data-theme="cs2"] .opt.lead { outline: 2px solid var(--volt); outline-offset: -2px; }
+html[data-theme="cs2"] .opt.lead .bar { background: var(--rarity); opacity: 0.6; }
+html[data-theme="cs2"] .opt.lead .pct { color: var(--volt); }
+
+html[data-theme="cs2"] .between {
+  font: 300 32px/1.15 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+html[data-theme="cs2"] .between b { font-weight: 400; color: var(--volt); }
+html[data-theme="cs2"] .ticket-foot {
+  font: 400 19px/1 var(--display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* winner: a dropped item, framed by the winning option's rarity colour */
+html[data-theme="cs2"] .winner {
+  --rarity: #eb4b4b;
+  min-width: 360px;
+  padding: 14px 30px 18px;
+  background: linear-gradient(180deg, #4a4c50 0%, #2a2c2f 100%);
+  color: var(--paper);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  box-shadow: inset 0 -6px 0 var(--rarity), inset 0 -80px 60px -50px var(--rarity), 0 16px 40px rgba(0, 0, 0, 0.5);
+  transform: none;
+  animation: drop 0.5s cubic-bezier(.2, .9, .3, 1) both;
+}
+html[data-theme="cs2"] .winner-kicker {
+  font: 400 20px/1 var(--display);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 6px;
+}
+html[data-theme="cs2"] .winner-name {
+  font: 300 56px/1 var(--display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-24px) scale(0.96); filter: brightness(2); }
+  to   { opacity: 1; transform: none; filter: none; }
+}
+
+html[data-theme="cs2"] .active { gap: 6px; }
+html[data-theme="cs2"] .fx {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--ice);
+  border-radius: 2px;
+  padding: 9px 14px 13px;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+html[data-theme="cs2"] .fx-name,
+html[data-theme="cs2"] .fx-secs {
+  font: 400 28px/1.05 var(--display);
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+html[data-theme="cs2"] .fx-secs { text-transform: none; }
+html[data-theme="cs2"] .fx-note { font: 400 17px/1.2 var(--display); letter-spacing: 0.05em; text-transform: uppercase; }
+html[data-theme="cs2"] .fx-track { height: 3px; background: rgba(255, 255, 255, 0.10); }
+html[data-theme="cs2"] .fx.paused { border-left-color: var(--dim); }
+html[data-theme="cs2"] .fx.queued { border-left-color: var(--volt); }
+
+html[data-theme="cs2"] .case {
+  transform: none;
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 3px solid var(--volt);
+  border-radius: 2px;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+html[data-theme="cs2"] .case-title { font: 300 32px/1 var(--display); letter-spacing: 0.07em; color: var(--paper); }
+html[data-theme="cs2"] .case-item { font: 400 27px/1.05 var(--display); letter-spacing: 0.03em; border-radius: 2px; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+html[data-theme="cs2"] .case-item.sm { font-size: 20px; }
+html[data-theme="cs2"] .case-item.xs { font-size: 16px; line-height: 1.1; letter-spacing: 0.01em; }
+html[data-theme="cs2"] .case-result { font: 300 30px/1 var(--display); letter-spacing: 0.05em; }
+html[data-theme="cs2"] .case-note { font: 400 19px/1 var(--display); letter-spacing: 0.08em; color: var(--dim); }
+html[data-theme="cs2"] .case.landed .case-result { color: var(--paper); text-shadow: 0 0 18px var(--rarity), 0 0 4px var(--rarity); animation: drop 0.5s cubic-bezier(.2, .9, .3, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme="cs2"] .winner, html[data-theme="cs2"] .case.landed .case-result { animation: none; }
+}

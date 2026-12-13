@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS2 Chaos overlay</title>
+<meta name="viewport" content="width=1920, height=1080">
+<link rel="stylesheet" href="overlay.css">
+</head>
+<body>
+<div id="screen" class="screen" aria-hidden="true"></div>
+<img id="ad" class="ad" alt="" hidden>
+<img id="qte" class="qte" alt="" hidden>
+<div id="stage" class="pos-tr">
+  <section id="vote" class="ticket" hidden>
+    <header class="ticket-head">
+      <h1 class="title">CHAOS VOTE</h1>
+      <div class="clock"><span id="clock">--</span><small>s</small></div>
+    </header>
+    <ol id="options" class="options"></ol>
+    <p id="between" class="between" hidden></p>
+    <footer id="foot" class="ticket-foot">type <b>1-4</b> in chat</footer>
+  </section>
+
+  <div id="winner" class="winner" hidden>
+    <span class="winner-kicker">chat chose</span>
+    <span id="winner-name" class="winner-name"></span>
+  </div>
+
+  <section id="case" class="case" hidden>
+    <h2 id="case-title" class="case-title"></h2>
+    <div class="case-window">
+      <div id="case-strip" class="case-strip"></div>
+      <span class="case-marker" aria-hidden="true"></span>
+    </div>
+    <p id="case-result" class="case-result"></p>
+    <p id="case-note" class="case-note" hidden></p>
+  </section>
+
+  <ul id="active" class="active"></ul>
+</div>
+<script src="overlay.js"></script>
+</body>
+</html>

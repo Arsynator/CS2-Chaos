@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CS2 Chaos panel</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="favicon.png">
+<link rel="stylesheet" href="panel.css">
+<script>
+  // Paint the last-used theme before the stylesheet applies, so switching themes never flashes the default.
+  try { var t = localStorage.getItem("cs2chaos.theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top">
+  <h1 class="brand">CS2 Chaos</h1>
+  <div class="top-right">
+    <div class="theme-pick">
+      <button id="btn-theme" class="btn theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-menu">Theme</button>
+      <ul id="theme-menu" class="theme-menu" role="menu" hidden>
+        <li role="none"><button role="menuitemradio" data-theme-id="chaos" aria-checked="true">Chaos</button></li>
+        <li role="none"><button role="menuitemradio" data-theme-id="cs2" aria-checked="false">CS2 menu</button></li>
+      </ul>
+    </div>
+    <span id="conn" class="conn off" title="Connection to the CS2 Chaos app">offline</span>
+  </div>
+</header>
+
+<ul class="lights" aria-label="Connections">
+  <li id="st-twitch" class="light">Twitch chat</li>
+  <li id="st-gsi" class="light">Game state</li>
+  <li id="st-hooks" class="light">Keyboard hook</li>
+  <li id="st-fg" class="light">CS2 in focus</li>
+</ul>
+<div class="alerts">
+  <p id="st-binderr" class="msg bad" hidden></p>
+  <p id="st-sound" class="msg warn" hidden></p>
+  <p id="st-error" class="msg bad" hidden></p>
+</div>
+
+<nav class="views" role="tablist" aria-label="Panel sections">
+  <button role="tab" id="tab-live" data-view="live" aria-controls="view-live" aria-selected="true">Live<span id="tab-live-n" class="badge" hidden></span></button>
+  <button role="tab" id="tab-fx" data-view="fx" aria-controls="h-fx" aria-selected="false">Effects<span id="tab-fx-n" class="badge"></span></button>
+  <button role="tab" id="tab-setup" data-view="setup" aria-controls="view-setup" aria-selected="false">Setup</button>
+</nav>
+
+<main class="desk">
+  <div class="col live">
+    <div id="view-live" class="part part-live">
+    <section class="ticket" aria-label="Current round">
+      <header class="ticket-head">
+        <p id="phase" class="phase">Paused</p>
+        <div id="clock" class="clock" hidden></div>
+      </header>
+      <ol id="vote-list" class="options"></ol>
+      <ul id="active-list" class="running"></ul>
+      <p class="ticket-foot">Chat votes by typing <b>1</b> to <b>4</b></p>
+    </section>
+
+    <section class="controls" aria-label="Voting controls">
+      <div class="row3">
+        <button id="btn-start" class="btn go">Start voting</button>
+        <button id="btn-pause" class="btn">Pause</button>
+        <button id="btn-skip" class="btn">Skip round</button>
+      </div>
+      <button id="btn-stop" class="btn stop" title="Ends every running effect, restores your binds and releases all keys">Stop everything</button>
+      <p class="hint">Panic key works even when this panel is closed.</p>
+    </section>
+    </div>
+
+    <div id="view-setup" class="part part-setup">
+
+    <section class="sect" aria-labelledby="h-cmd">
+      <h2 id="h-cmd">Command key</h2>
+      <p class="hint">Lets the app change binds and settings through CS2's console for some effects, and put them back afterwards. Set it up once: install, paste the line into CS2's console, test, then confirm.</p>
+      <ul class="lights" aria-label="Command key status"><li id="st-cmd" class="light">Command key</li></ul>
+      <div class="row3">
+        <button id="btn-cmd-install" class="btn go">Install</button>
+        <button id="btn-cmd-test" class="btn" disabled>Test</button>
+        <button id="btn-cmd-ok" class="btn" disabled>It worked</button>
+      </div>
+      <div class="copy" id="cmd-copy" hidden>
+        <input id="cmd-line" type="text" readonly aria-label="Line to paste into the CS2 console">
+        <button id="btn-cmd-copy" class="btn">Copy</button>
+      </div>
+      <p id="cmd-msg" class="meta" role="status"></p>
+    </section>
+
+    <details class="sect" id="settings-block">
+      <summary><h2>Settings</h2></summary>
+      <form id="settings" class="form" autocomplete="off">
+        <label>Twitch channel<input name="channel" type="text" spellcheck="false" placeholder="yourchannel"></label>
+        <div class="pair">
+          <label>Vote length, seconds<input name="voteSeconds" type="number" min="5" max="300" step="1"></label>
+          <label>Break between votes<input name="cooldownSeconds" type="number" min="0" max="300" step="1"></label>
+        </div>
+        <label class="check"><input name="waitUntilAlive" type="checkbox">Hold gameplay effects until I'm alive</label>
+        <label class="check"><input name="waitForEffects" type="checkbox">Wait for the effect to end before the next vote</label>
+        <label>Panic key<input name="panicKey" type="text" spellcheck="false" placeholder="Ctrl+Alt+End"></label>
+        <label>Shield key (uses a Streamer's Shield; empty for none)<input name="shieldKey" type="text" spellcheck="false" placeholder="Ctrl+Alt+Home"></label>
+        <label>Disconnects per ranked match (Disconnect, Rage Quit, failed quick-time events)<select name="maxDisconnectsPerMatch">
+          <option value="0">None: never disconnect in ranked</option>
+          <option value="1">1 (safest)</option>
+          <option value="2">2</option>
+          <option value="3">3</option>
+          <option value="-1">No limit (safeguard off; risks a matchmaking cooldown)</option>
+        </select></label>
+        <p class="hint">Casual, deathmatch and other unranked modes have no limit. In ranked, the app also never disconnects near the end of the match (unless set to No limit) and always shows a reconnect reminder.</p>
+        <label>Ad Break videos folder (leave empty for the videos folder next to the app)<input name="adVideosFolder" type="text" spellcheck="false" placeholder="videos"></label>
+        <label>Command key (F13 to F24)<input name="commandKey" type="text" spellcheck="false" placeholder="F13"></label>
+        <label>Fake sounds play on<select name="soundDeviceId"><option value="">System default</option></select></label>
+        <label>Fake sound volume <output id="vol-out"></output><input name="soundVolume" type="range" min="0" max="1" step="0.05"></label>
+        <label>Bind file (leave empty to find it automatically)<input name="bindFileOverride" type="text" spellcheck="false" placeholder="cs2_user_keys_0_slot0.vcfg"></label>
+        <div class="form-foot">
+          <button type="submit" class="btn go">Save settings</button>
+          <span id="save-msg" class="meta" role="status"></span>
+        </div>
+      </form>
+    </details>
+
+    <section class="sect" aria-labelledby="h-gsi">
+      <h2 id="h-gsi">Game state</h2>
+      <p class="hint">Lets the app see rounds, deaths and your weapons. Restart CS2 after setting it up.</p>
+      <button id="btn-gsi" class="btn">Set up game state</button>
+      <p id="gsi-msg" class="meta path" role="status"></p>
+    </section>
+
+    <section class="sect" aria-labelledby="h-obs">
+      <h2 id="h-obs">OBS overlay</h2>
+      <p class="hint">Add as a Browser Source at 1920 × 1080. Add ?pos=tl, bl or br to the address to move it to another corner.</p>
+      <div class="copy">
+        <input id="overlay-url" type="text" readonly aria-label="Overlay address">
+        <button id="btn-copy" class="btn">Copy</button>
+      </div>
+      <fieldset class="seg" id="overlay-theme">
+        <legend>Look on stream</legend>
+        <label><input type="radio" name="overlayTheme" value="chaos" checked><span>Chaos</span></label>
+        <label><input type="radio" name="overlayTheme" value="cs2"><span>CS2 menu</span></label>
+      </fieldset>
+      <p class="hint">Separate from the panel theme. The overlay switches live, no need to refresh OBS. Add ?theme=cs2 or ?theme=chaos to the address to pin one look on a scene.</p>
+      <label class="range-line">Overlay size <output id="scale-out">100%</output><input id="overlay-scale" type="range" min="50" max="150" step="5" value="100"></label>
+      <p class="hint">Resizes the vote, the case and the effect list. Screen effects always fill the screen. Add ?scale=80 to the address to pin a size on a scene.</p>
+      <label class="check-line"><input id="screen-on-overlay" type="checkbox">Show screen effects on the overlay</label>
+      <p class="hint">Screen effects are drawn over CS2 for you. OBS game capture doesn't record that, so the overlay shows them to viewers. Turn this off if OBS captures your whole display, or they show twice. CS2 must run in windowed or borderless mode, not fullscreen.</p>
+    </section>
+
+    <details class="sect" id="binds-block">
+      <summary><h2>Your binds</h2></summary>
+      <p id="st-binds" class="meta path"></p>
+      <p id="binds-file" class="meta path"></p>
+      <table class="binds"><tbody id="binds-body"></tbody></table>
+    </details>
+    </div>
+  </div>
+
+  <section class="col deck part part-fx" aria-labelledby="h-fx">
+    <h2 id="h-fx">Effects</h2>
+    <p class="hint">Switch off anything chat shouldn't get. Changes save right away; an empty duration uses the default.</p>
+    <div class="fx-tools">
+      <input id="fx-search" type="search" spellcheck="false" placeholder="Find an effect" aria-label="Find an effect">
+      <fieldset class="seg small" id="fx-show">
+        <legend class="sr">Show</legend>
+        <label><input type="radio" name="fxShow" value="all" checked><span>All</span></label>
+        <label><input type="radio" name="fxShow" value="on"><span>On</span></label>
+        <label><input type="radio" name="fxShow" value="off"><span>Off</span></label>
+      </fieldset>
+    </div>
+    <div id="fx-groups"></div>
+    <p id="fx-none" class="hint" hidden></p>
+  </section>
+</main>
+
+<footer class="credit">CS2 Chaos, made by Arsynator</footer>
+
+<script src="panel.js"></script>
+</body>
+</html>
