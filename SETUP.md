@@ -6,6 +6,11 @@ minutes. You only do it once: the app remembers everything.
 **You need:** Windows 10 or 11, Counter-Strike 2, a Twitch channel, and OBS (or another streaming app
 that can show a web page).
 
+> [!WARNING]
+> **Use at your own risk.** As of now CS2 Chaos is fine to use in game, but Valve can change VAC at any
+> time, and a future update might flag some effects. **Please don't use it in Premier**, so other
+> players can play their ranked games in peace.
+
 ## 1. Download and unzip
 
 1. Go to the [releases page](https://github.com/Arsynator/CS2-Chaos/releases/latest) and download

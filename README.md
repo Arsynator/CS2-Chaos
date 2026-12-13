@@ -10,6 +10,16 @@ the effects.
 **[Download the latest version](https://github.com/Arsynator/CS2-Chaos/releases/latest)** ·
 **[Setup tutorial](SETUP.md)**: from download to your first vote, step by step.
 
+> [!WARNING]
+> **Use at your own risk.** CS2 Chaos doesn't modify the game or read its memory: it uses CS2's own game
+> state feature, two config files, console binds, a keyboard hook and windows drawn over the game. As of
+> now that's fine to use in game, but Valve can change VAC at any time, and a future update might flag
+> some effects.
+>
+> **Please don't use it in Premier.** Your teammates and opponents are playing for their rating, and a
+> chat-controlled teammate ruins that for them. Casual, Deathmatch and private matches with friends
+> are the place for chaos.
+
 <p align="center">
   <img src="screenshots/overlay-vote.png" alt="The stream overlay: chat voting between four effects, with three effects running" width="380">
   <img src="screenshots/quick-time-event.png" alt="Simon Says quick-time event: repeat the arrows or get disconnected" width="440">
