@@ -11,7 +11,7 @@
     <!-- Per-monitor DPI awareness keeps hook coordinates and cursor queries in one (physical) pixel space. -->
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <ApplicationIcon>app.ico</ApplicationIcon>
-    <Version>2.0.0</Version>
+    <Version>2.0.1</Version>
     <Product>CS2 Chaos</Product>
     <Authors>Arsynator</Authors>
     <Company>Arsynator</Company>
