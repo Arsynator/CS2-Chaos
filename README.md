@@ -9,6 +9,11 @@ the effects.
 
 **[Download the latest version](https://github.com/Arsynator/CS2-Chaos/releases/latest)**
 
+<p align="center">
+  <img src="screenshots/overlay-vote.png" alt="The stream overlay: chat voting between four effects, with three effects running" width="380">
+  <img src="screenshots/quick-time-event.png" alt="Simon Says quick-time event: repeat the arrows or get disconnected" width="440">
+</p>
+
 ## Features
 
 - **Over 90 effects**, each switchable on or off and with its own duration:
@@ -36,6 +41,24 @@ the effects.
   - Every bind and setting the app changes is put back, even after a crash.
   - A disconnect safeguard keeps you from getting a matchmaking cooldown.
 - **No login needed:** the app reads your Twitch chat without your password or a bot account.
+
+## Screenshots
+
+The control panel, where you start voting, pick which effects chat can get and set everything up:
+
+![The control panel: the live vote, the running effects and the effects list](screenshots/panel.png)
+
+Mystery Buy and Sens Roulette open a case on stream. The overlay also comes in a CS2 menu style:
+
+<p>
+  <img src="screenshots/overlay-case.png" alt="A case opening on the overlay landing on 0.4× sensitivity" width="440">
+  <img src="screenshots/overlay-cs2-style.png" alt="The overlay in the CS2 menu style" width="340">
+</p>
+
+Windows Update covers your screen at the worst possible moment, and fades away now and then so you get a
+glimpse of the game:
+
+![The fake Windows Update screen with the vote overlay on top](screenshots/windows-update.png)
 
 ## Getting started
 
