@@ -8,8 +8,8 @@ that can show a web page).
 
 > [!WARNING]
 > **Use at your own risk.** As of now CS2 Chaos is fine to use in game, but Valve can change VAC at any
-> time, and a future update might flag some effects. **Please don't use it in Premier**, so other
-> players can play their ranked games in peace.
+> time, and a future update might flag some effects. **Using it in Premier is discouraged**, so other
+> players can play for their rating in peace. Competitive, Casual and Deathmatch are fine.
 
 ## 1. Download and unzip
 

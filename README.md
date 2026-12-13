@@ -16,9 +16,9 @@ the effects.
 > now that's fine to use in game, but Valve can change VAC at any time, and a future update might flag
 > some effects.
 >
-> **Please don't use it in Premier.** Your teammates and opponents are playing for their rating, and a
-> chat-controlled teammate ruins that for them. Casual, Deathmatch and private matches with friends
-> are the place for chaos.
+> **Using CS2 Chaos in Premier is discouraged.** Your teammates and opponents are playing for their
+> rating, and a chat-controlled teammate ruins that for them. Competitive, Casual, Deathmatch and private
+> matches with friends are fine.
 
 <p align="center">
   <img src="screenshots/overlay-vote.png" alt="The stream overlay: chat voting between four effects, with three effects running" width="380">
