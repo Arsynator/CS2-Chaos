@@ -81,7 +81,7 @@ public sealed class RageQuitEffect : IEffect, IPerActivation
 /// <see cref="ResultSeconds"/>; a failure disconnects after it. A pause (death, alt-tab) gives the keyboard back and
 /// restarts the timer when it resumes. Off by default, like Rage Quit.
 /// </summary>
-public abstract class QteEffect : IEffect, IPerActivation, IDecidedEffect, IEffectNote
+public abstract class QteEffect : IEffect, IPerActivation, IDecidedEffect, IEffectNote, IWaitsForTurn
 {
     public const double ResultSeconds = 1.2;
     /// <summary>Key presses in the first moment are ignored: they were meant for the game.</summary>
@@ -188,6 +188,9 @@ public abstract class QteEffect : IEffect, IPerActivation, IDecidedEffect, IEffe
         if (_outcome == Outcome.Failed) { DisconnectOnce(ctx); _done = true; }
         else if (_outcome == Outcome.Passed) _done = true;
     }
+
+    /// <summary>Two events can be waiting at once (Hydra, or both won while the streamer was dead): one at a time.</summary>
+    public bool CanStartNow(EffectContext ctx) => _done || !ctx.Filter.CapturedByOther(this);
 
     public void Decided(EffectContext ctx) { }
     public void TickDecided(EffectContext ctx, TimeSpan dt) { }

@@ -192,6 +192,19 @@ public sealed class EffectEngine
                     continue;
                 }
 
+                if (!entry.Running && entry.Fx is IWaitsForTurn w)
+                {
+                    bool canStart;
+                    try { canStart = w.CanStartNow(_ctx); }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"{entry.Fx.Name}: {ex.Message}");
+                        Remove(entry, errors, alreadyFailed: true);
+                        continue;
+                    }
+                    if (!canStart) continue; // another effect has what it needs: wait, without losing time
+                }
+
                 if (!entry.Running && !TryStart(entry, errors))
                 {
                     _entries.Remove(entry);

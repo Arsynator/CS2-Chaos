@@ -7,7 +7,8 @@ middle of a clutch, or an ad break you can't skip.
 Free and open source. Windows only. Runs on your own PC, with an OBS overlay so viewers see the vote and
 the effects.
 
-**[Download the latest version](https://github.com/Arsynator/CS2-Chaos/releases/latest)**
+**[Download the latest version](https://github.com/Arsynator/CS2-Chaos/releases/latest)** ·
+**[Setup tutorial](SETUP.md)**: from download to your first vote, step by step.
 
 <p align="center">
   <img src="screenshots/overlay-vote.png" alt="The stream overlay: chat voting between four effects, with three effects running" width="380">
@@ -61,6 +62,9 @@ glimpse of the game:
 ![The fake Windows Update screen with the vote overlay on top](screenshots/windows-update.png)
 
 ## Getting started
+
+The short version is below. The [setup tutorial](SETUP.md) walks through every step in detail, with a
+fix for each common problem.
 
 1. **Download** the zip from the [releases page](https://github.com/Arsynator/CS2-Chaos/releases/latest) and
    unzip it somewhere you can write to, for example `Documents\CS2Chaos`. Not Program Files: the app saves
@@ -223,7 +227,7 @@ videos, Ad Break is never put up for a vote.
 
 ## Disconnect safeguard
 
-Disconnect, Rage Quit and the quick-time events (fail one and you are disconnected) are off by default.
+Rage Quit and the quick-time events (fail one and you are disconnected) are off by default.
 Leaving a Competitive, Premier or Wingman match without reconnecting within a few minutes gives a
 matchmaking cooldown (30 minutes, then 2 hours, 24 hours, 7 days). So in those modes the app, by default:
 

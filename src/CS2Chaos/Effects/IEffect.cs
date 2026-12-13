@@ -57,3 +57,13 @@ public interface IDecidedEffect
     void TickDecided(EffectContext ctx, TimeSpan dt);
     bool Finished(EffectContext ctx);
 }
+
+/// <summary>
+/// Implemented by effects that need something only one effect can have at a time (a quick-time event needs the
+/// keyboard). While <see cref="CanStartNow"/> is false the engine keeps the entry waiting, gate open or not, and its
+/// time does not run down.
+/// </summary>
+public interface IWaitsForTurn
+{
+    bool CanStartNow(EffectContext ctx);
+}
